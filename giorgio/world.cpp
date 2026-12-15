@@ -37,17 +37,14 @@ extern "C" unsigned* faces(){return indices;}
 extern "C" int count(){return W*D*6;}
 extern "C" int size(){return sizeof vertices;}
 float ramp(float v){return ease(__builtin_fmaxf(0,__builtin_fminf(1,v)));}
-extern "C" float* scene(float t,float idle,float bass,float treble,float pointerX,float pointerY,float mode){
+extern "C" float* scene(float t,float bass,float treble,float pointerX,float pointerY){
  // Smooth travel between sections of the studio recording. Integrate speed analytically.
- float beats=(t-(mode?0:112.0f))*(mode==1?2.f:113.f/60.f);
- float pulse=__builtin_exp2f(-8*(beats-__builtin_floorf(beats)));
- float drive=mode?1:ramp((t-105)/10)*(1-.9f*ramp((t-308)/12)+.9f*ramp((t-338)/30))*(1-ramp((t-537)/22));
- float time=t+idle*.08f;
+ float time=t;
  state[0]=1.7f*sinf(time*.127f)+pointerX*.9f;
  state[1]=3.4f+1.25f*sinf(time*.09f)+pointerY*.65f+4*ramp((t-380)/60);
  state[2]=t*1.2f+1.25f*__builtin_fmaxf(t-110,0)+.9f*__builtin_fmaxf(t-360,0);
- state[3]=t+idle*.24f;
- state[4]=pulse*drive*.46f+bass*.7f;
+ state[3]=t;
+ state[4]=bass;
  state[5]=treble;
  state[6]=.5f-.5f*sinf(1.570796f+t*.037f);
  state[7]=pointerX*.03f;

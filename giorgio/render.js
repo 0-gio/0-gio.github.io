@@ -164,14 +164,14 @@ async function startWorld(){
  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(w.memory.buffer,w.faces(),w.count()),gl.STATIC_DRAW);
  let x=0,y=0,tx=0,ty=0;
  addEventListener('pointermove',e=>{tx=e.clientX/innerWidth-.5;ty=.5-e.clientY/innerHeight});
- return (t,idle,bass,high,demo)=>{
+ return (t,bass,high)=>{
   const scale=Math.min(devicePixelRatio,Math.sqrt(2350000/(innerWidth*innerHeight)));
   const width=Math.round(innerWidth*scale),height=Math.round(innerHeight*scale);
   if(gl.canvas.width!==width||gl.canvas.height!==height){
    gl.canvas.width=width;gl.canvas.height=height;gl.viewport(0,0,width,height);
   }
-  x+=.055*(tx-x);y+=.055*(ty-y);
-  const a=new Float32Array(w.memory.buffer,w.scene(t,idle,bass,high,x,y,demo),8);
+  if(t===0){x=y=0}else{x+=.055*(tx-x);y+=.055*(ty-y)}
+  const a=new Float32Array(w.memory.buffer,w.scene(t,bass,high,x,y),8);
   function use(p){
    gl.useProgram(p);
    gl.uniform2f(gl.getUniformLocation(p,'res'),width,height);

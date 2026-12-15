@@ -28,57 +28,73 @@ h1{font:normal clamp(62px,min(8.7vw,13.8vh),165px)/.94 'Times New Roman',serif;l
 i{font-weight:400}
 #listen{background:#fff5e7;color:#20142a;height:52px;padding:0 25px;border-radius:30px;font-weight:600;gap:12px}
 #listen:hover{background:#ffd4b8}
-#listen svg{fill:currentColor;stroke:none;width:16px}
-#demo{font-size:13px;padding:14px 6px;text-shadow:0 1px 5px #22172d}
-footer{gap:20px;font:12px monospace;letter-spacing:1px}
-#wave{position:relative;flex:1;height:52px;display:flex;align-items:center}
-#wave svg{height:100%;width:100%;stroke:none}
-#seek{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
-#wave:focus-within{outline:1px solid}
-aside{position:absolute;bottom:16%;right:var(--edge);width:min(360px,40vw)}
-iframe{display:block;border:0;border-radius:14px}
-#notice{position:absolute;bottom:13%;font:13px/1.5 Arial;max-width:85vw;text-shadow:0 1px 4px #000}
-#track{display:none}
-.local h1{font-size:clamp(36px,6vw,88px);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.loaded #track{display:flex}
-.loaded #demo{display:none}
-@media(max-aspect-ratio: 95/100){
- .shade{background:linear-gradient(0deg,#070519dd,transparent 32%),radial-gradient(ellipse 96% 33% at 20% 67%,#1309229e,transparent)}
+#listen svg{width:20px;height:20px}
+#learn{font-size:14px;padding:12px 4px;text-shadow:0 1px 5px #22172d}
+#notice{font:14px/1.5 Arial;max-width:390px;margin:17px 0 0;text-shadow:0 1px 5px #130924}
+footer{gap:20px;font:12px monospace;letter-spacing:1.2px;text-transform:uppercase}
+#meter{flex:1;height:46px;stroke:none;fill:#ffcca7}
+#status{display:flex;align-items:center;gap:10px}
+#status:before{content:'';border-radius:50%;width:7px;height:7px;background:#d3cad6}
+.on #status:before{background:var(--peach);box-shadow:0 0 12px #fb9452}
+.locked #status:before{background:#96ffc3;box-shadow:0 0 14px #96ffc3}
+dialog{background:#19142c;border:1px solid #ffffff37;border-radius:20px;padding:24px;color:inherit;width:min(420px,92vw);font:15px/1.5 Arial}
+dialog::backdrop{background:#09061eba;backdrop-filter:blur(8px)}
+dialog h2{margin:0;font:32px Georgia}
+dialog button,dialog label{margin:12px 0;width:100%}
+[hidden]{display:none!important}
+#cancel{margin:18px 0 0}
+#learn:disabled{opacity:.55}
+body.locked section{position:absolute;right:calc(var(--edge) + 56px);top:4.7vh;margin:0}
+body.locked section :is(h1,.eyebrow,#notice){display:none}
+body.locked #listen{height:43px;padding:0 16px;font-size:13px}
+@media(max-aspect-ratio:95/100){body.locked section{top:3.4vh}body.locked #listen{padding:0 11px;font-size:12px;gap:4px}}
+@media(max-height:560px) and (orientation:landscape){body.locked section{top:2vh}}
+body.locked section{position:absolute;right:calc(var(--edge) + 56px);top:4.7vh;margin:0}
+body.locked section :is(h1,.eyebrow,#notice){display:none}
+body.locked #listen{height:43px;padding:0 16px;font-size:13px}
+@media(max-aspect-ratio:95/100){body.locked section{top:3.4vh}body.locked #listen{padding:0 11px;font-size:12px;gap:4px}}
+@media(max-height:560px) and (orientation:landscape){body.locked section{top:2vh}}
+@media(max-aspect-ratio:95/100){
+ .shade{background:linear-gradient(0deg,#070519dd,transparent 36%),radial-gradient(ellipse 96% 33% at 20% 67%,#130922bb,transparent)}
  main{padding-block:3.4vh}
- section{margin-top:auto;margin-bottom:8vh;max-width:96%}
- h1{font-size:min(16vw,9vh)}
+ section{margin-top:auto;margin-bottom:4vh;max-width:100%}
+ h1{font-size:min(15.7vw,8.5vh)}
  .logo{font-size:11px;gap:7px;letter-spacing:3px}
  .logo svg{width:35px}
- .row{gap:10px}
- .glass{height:38px;padding:0 12px;font-size:12px}
- #full{width:38px}
- aside{bottom:14%;width:calc(100% - var(--edge)*2)}
- body.streaming section{margin-bottom:calc(11vh + 86px)}
- body.streaming h1{font-size:min(12vw,7.5vh)}
- #notice{bottom:11%;font-size:11px}
- footer{gap:10px}
+ .row{gap:12px}
+ #listen{padding:0 16px;height:45px}
+ #notice,#learn{font-size:13px}
+ footer{gap:10px;font-size:10px}
  .eyebrow{font-size:10px}
 }
-@media(max-height:560px) and (orientation:landscape){main{min-height:350px;padding-block:2vh}h1{font-size:13vh}#notice{bottom:13%}section{margin-bottom:0}#listen{height:40px}}
+@media(max-height:560px) and (orientation:landscape){main{min-height:350px;padding-block:2vh}h1{font-size:12vh}section{margin-bottom:0}#listen{height:40px}#notice{font-size:12px;margin:6px 0}}
 </style>
 <body>
 <canvas aria-hidden="true"></canvas><div class="shade"></div>
 <main>
 <header>
 <div class="logo"><svg viewBox="0 0 48 40"><g transform="rotate(-29 24 20)"><circle cx="24" cy="20" r="13"/><ellipse cx="24" cy="20" rx="23" ry="5"/><path d="M12 25q12 5 24 0"/></g><circle cx="40" cy="5" r="1.5" fill="currentColor"/></svg>ORBITAL</div>
-<div class="row"><label class="glass"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Load audio<input type="file" id="file" accept="audio/*"></label>
-<button class="glass" id="full" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button></div>
+<button class="glass" id="full" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
 </header>
 <section>
 <div class="eyebrow"><svg viewBox="0 0 30 26"><path d="M2 11v4m5-9v14m5-18v22m5-16v10m5-14v18m5-12v6"/></svg><span id="artist">Daft Punk</span></div>
 <h1>Giorgio<br><i>by</i> Moroder</h1>
-<div class="row"><button id="listen"><svg viewBox="0 0 16 16"><path id="icon" d="M3 1L15 8 3 15Z"/></svg><span id="action">Play track</span></button>
-<button id="demo"><svg viewBox="0 0 24 24"><path d="M2 12Q7-6 12 12T22 12"/></svg>Synth demo</button>
-<button id="track" class="glass">Back to track</button></div>
+<div class="row">
+<button id="listen"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8"/></svg><span id="action">Enable mic</span></button>
+<button id="learn">Learn full track</button>
+</div>
+<p id="notice" role="status">Play the song on speakers. The mic listens locally for a 90-second excerpt. No audio leaves your device.</p>
 </section>
-<aside id="player"></aside>
-<div id="notice" role="status"></div>
-<footer><span id="now">0:00</span><div id="wave"><svg viewBox="0 0 1200 52" preserveAspectRatio="none"><defs><linearGradient id="tint"><stop id="so" stop-color="#ffb38d"/><stop id="eo" stop-color="#fff4e8" stop-opacity=".68"/></linearGradient></defs><path fill="url(#tint)" id="bars"/></svg><input aria-label="Seek" id="seek" type="range" min="0" max="565" step=".1" value="0"></div><span id="end">9:25</span></footer>
+<footer><span id="status">Mic off</span><svg id="meter" viewBox="0 0 900 46" preserveAspectRatio="none" aria-hidden="true"><path id="bars"/></svg><span id="time">–:––</span></footer>
 </main>
-<script src="wasm.js"></script><script src="render.js"></script><script src="music.js"></script>
+<dialog id="settings">
+<h2>Learn the full track</h2>
+<p>Start learning, then play the studio version from the beginning on speakers within 10 seconds. Let it run uninterrupted for 9:05. The world starts when it recognizes the built-in excerpt.</p>
+<p>Or choose a local copy. Only a compact fingerprint is saved in this browser, after a match. No recording is saved or uploaded.</p>
+<button class="glass" id="teach">Learn through mic</button>
+<label class="glass">Choose audio file<input type="file" id="file" accept="audio/*"></label>
+<button id="forget" hidden>Forget saved fingerprint</button>
+<button id="cancel">Close</button>
+</dialog>
+<script src="wasm.js"></script><script src="render.js"></script><script src="reference.js"></script><script src="fingerprint.js"></script><script src="music.js"></script>
 </body></html>
