@@ -1,12 +1,12 @@
 const common=`#version 300 es
 precision highp float;
 uniform vec2 res;
-uniform vec4 cam,fx;
+uniform vec4 cam,fx,act,score;
 #define T cam.w
 #define pulse fx.x
 #define stage fx.z
-#define horizon .34
-#define focal .88
+#define horizon (.425-.13*act.y+.22*score.y)
+#define focal (.88-.18*act.y)
 `;
 const helpers=`
 float hash(vec2 p){
@@ -23,8 +23,9 @@ float fb(vec2 p){
  for(int i=0;i<5;i++){h+=s*noise(p);p=mat2(1.7,-1.15,1.15,1.7)*p;s*=.5;}
  return h;
 }
-vec3 fogColor(){return mix(vec3(1.,.51,.44),vec3(.39,.74,.98),stage);}
-float dust(){return (hash(gl_FragCoord.xy)-.5)*.043;}
+vec3 fogColor(){return mix(mix(vec3(.32,.68,.71),vec3(.69,.37,.70),stage),vec3(1.,.65,.43),act.z);}
+vec3 fire(){return mix(vec3(1.,.50,.155),vec3(.55,.95,1.),stage);}
+float dust(){return (hash(gl_FragCoord.xy)-.5)*.042;}
 `;
 const sky=`
 out vec4 outColor;
@@ -37,60 +38,67 @@ float stars(vec2 p,float k){
 void main(){
  float ar=res.x/res.y;
  vec2 p=gl_FragCoord.xy/res.y-vec2(ar*.5,horizon);
- float px=min(.219*ar,.49)+fx.w+.027*sin(T*.05);
- float py=ar<.95?.404:.246;
- float r=min(.233,ar*.252)*(1.+.014*pulse);
- vec2 center=vec2(px,py);
- vec2 q=(p-center)/r;
- float d=length(q);
- vec3 light=fogColor();
+ float radius=min(.177,ar*.277);
+ float cy=.236+.06*act.y;
+ vec2 c=vec2(fx.w,cy);
+ vec2 q=p-c;
+ float l=length(q);
+ vec3 light=fogColor(),gold=fire();
  vec3 color;
+ float cloudTime=act.w*.006+cam.z*.0007;
  if(p.y<0.){
-  float y=-p.y;
+  float y=max(.00001,-p.y);
   vec2 ground=vec2(p.x*cam.y/y+cam.x,cam.y*focal/y+cam.z);
-  float wave=noise(ground*vec2(1.1,4.)+T*.6)*.65+noise(ground*vec2(2.,11.)-T*.8)*.35;
-  float strip=abs(p.x-px+(wave-.5)*(.22+y*2.7));
-  float refl=exp(-strip*6.);
-  color=mix(vec3(.045,.037,.14),light,exp(-y*20.)*.95);
-  color+=vec3(.29,.11,.34)*wave*(1.-y*2.)+refl*(vec3(.54,.18,.16)+light*smoothstep(.57,.72,wave)*1.3)*(1.-y*2.);
-  color+=light*pow(wave,9.)*2.;
+  float wave=noise(ground*vec2(1.45,5.)+T*.8)*.58+noise(ground*vec2(3.2,15.)-T*.8)*.27+noise(ground*vec2(7.,32.)+T*.6)*.15;
+  float strip=abs(p.x-c.x+(wave-.5)*(.17+y*1.65));
+  float refl=exp(-strip*(9.+.8/(y+.04)));
+  color=mix(vec3(.003,.012,.032),light,exp(-y*14.)*.78);
+  color+=light*(wave-.24)*(.38+act.y*.2);
+  color+=refl*(gold*(.27+smoothstep(.46,.79,wave)*1.7+pulse*.46)+vec3(.55)*smoothstep(.58,.8,wave));
+  float ripple=abs(fract(length(ground-vec2(0,cam.z+14.))*.28-act.w*.45)-.5);
+  color+=gold*exp(-ripple*32.)*pulse*exp(-abs(p.x)*4.);
+  color+=light*pow(wave,8.)*2.;
+  color*=1.-.6*smoothstep(.15,.43,y);
  }else{
-  vec2 skyP=p+vec2(-fx.w,T*.001);
-  float mist=fb(skyP*vec2(2.2,4.5)+vec2(T*.002,0));
-  color=mix(vec3(.024,.022,.092),vec3(.23,.115,.39),exp(-p.y*4.));
-  color+=vec3(.27,.115,.36)*pow(mist,2.)*(.6+.5*sin(p.x*4.+p.y*7.));
-  color=mix(color,light,exp(-p.y*6.));
-  color+=vec3(.63,.31,.16)*exp(-length((p-vec2(px,.0))*vec2(2.,6.)));
-  color+=vec3(.85,.84,1.)*(stars(skyP,43.)+stars(skyP,98.)*.88)*(1.+fx.y)*smoothstep(.06,.32,p.y);
-  vec2 m=mat2(.954,-.3,.3,.954)*q;
-  float ring=length(m*vec2(1.,5.3));
-  vec3 warm=mix(vec3(1.,.42,.21),vec3(.35,.8,1.),stage);
-  color+=warm*(.26+.2*pulse)*exp(-max(0.,d-1.)*3.);
-  if(d<1.){
-   float z=sqrt(1.-d*d);
-   vec3 norm=vec3(m,z);
-   float lum=dot(norm,normalize(vec3(-.84,.49,-.13+.28*sin(T*.04))));
-   float bands=m.y+.13*z+.023*fb(m*5.+T*.014);
-   float flow=fb(vec2(m.x*2.+T*.024,bands*18.));
-   vec3 night=mix(vec3(.115,.046,.2),vec3(.58,.186,.32),.58-.41*m.y);
-   vec3 day=mix(warm,vec3(1.,.94,.76),smoothstep(.0,.95,lum));
-   color=mix(night,day,smoothstep(-.43,.67,lum));
-   color+=(flow-.45)*vec3(.25,.135,.11)+.02*sin(bands*137.);
-   color+=vec3(1.,.65,.44)*pow(1.-z,3.)*(.47+lum*.5);
-   color=mix(color,light,.55*exp(-p.y*7.));
+  vec2 sp=p+vec2(-fx.w,T*.0007);
+  float mist=fb(sp*vec2(3.,4.5)+vec2(cloudTime,0));
+  float plume=fb(sp*vec2(5.,9.)+mist*1.7-vec2(cloudTime*.3,0));
+  float nebula=pow(max(0.,mist+plume*.42-.36),2.);
+  color=mix(vec3(.006,.013,.044),light,pow(.002,p.y)*.9);
+  color+=light*nebula*.91*(.65+.35*sin(p.x*5.-p.y*7.));
+  color+=vec3(.72,.88,1.)*(stars(sp,38.)+stars(sp,97.)*.84+stars(sp,184.)*.6)*(1.+fx.y)*smoothstep(.025,.35,p.y);
+  float curtain=.34+sin(p.x*5.+T*.12)*.08+.1*mist;
+  color+=light*act.x*exp(-abs(p.y-curtain)*7.)*(.25+.28*noise(vec2(p.x*153.,T*.24)))*(.4+stage);
+  float cloud=fb(vec2(p.x*3.+cloudTime,p.y*47.)+mist);
+  color+=light*.4*smoothstep(.49,.8,cloud)*(1.-smoothstep(.015,.205,p.y));
+  // The eclipse becomes a gateway. Thin curved filaments pick up live transients.
+  float a=atan(q.y,q.x);
+  float r=radius*(1.+act.x*act.x*9.);
+  float d=l/r;
+  float ray=fb(vec2(cos(a),sin(a))*10.+vec2(0.,d*3.-T*.32));
+  vec3 halo=mix(gold,vec3(1.,.89,.62),.13+.62*pow(abs(sin(a+.38)),6.));
+  color+=gold*exp(-abs(d-1.)*2.95)*(.53+.37*ray+pulse*.22);
+  color+=halo*exp(-abs(d-1.)*11.)*(.38+.96*ray);
+  vec3 inside=vec3(.005,.011,.033)+light*.052*mist;
+  inside+=light*(.13+.14*plume)*pow(min(d,1.),5.)*(.6+.4*sin(a-.55));
+  inside+=vec3(.6,.81,1.)*stars(sp,58.)*.43;
+  color=mix(color,inside,(1.-smoothstep(.992,1.,d))*(1.-smoothstep(.025,.36,act.x)));
+  float thread=abs(d-1.+.009*(ray-.5));
+  color+=halo*(.62*exp(-thread*32.)+1.75*exp(-thread*208.));
+  color+=vec3(1.,.92,.74)*exp(-thread*400.)*2.;
+  for(int j=0;j<4;j++){
+   float k=float(j);
+   float path=1.09+k*.094+.075*sin(a*2.+k*1.1+T*.042);
+   float arc=pow(.5+.5*cos(a*3.+k*2.-T*.08),3.);
+   color+=halo*arc*.67*exp(-abs(d-path)*426.);
   }
-  color+=warm*.43*exp(-abs(d-1.)*100.);
-  if(d>1.||m.y<0.){
-   float f=smoothstep(1.12,1.28,ring)*(1.-smoothstep(1.76,1.85,ring));
-   float bands=.52+.28*noise(vec2(ring*99.,.5))+.16*sin(ring*106.);
-   f*=bands*(.21+.79*smoothstep(.006,.026,abs(ring-1.6)));
-   f+=.68*exp(-abs(ring-1.935)*115.)+.8*exp(-abs(ring-1.29)*125.);
-   color=mix(color,mix(vec3(1.,.61,.39),vec3(1.,.96,.79),smoothstep(-1.5,1.5,-m.x)),min(1.,f));
-   color+=warm*.21*exp(-abs(ring-1.49)*3.);
-  }
-  // Fine horizontal cloud streaks above the mountain silhouettes.
-  float cloud=fb(vec2(p.x*3.+T*.013,p.y*62.));
-  color+=light*.44*smoothstep(.53,.81,cloud)*(1.-smoothstep(.015,.205,p.y));
+  vec2 flare=q-vec2(.707,.707)*r;
+  color+=vec3(1.,.86,.55)*(1.-smoothstep(.04,.25,act.x))*(1.9*exp(-length(flare)*69.)+.69*exp(-abs(flare.y)*620.-abs(flare.x)*16.));
+  float shaft=abs(p.x-c.x);
+  color+=gold*(1.-smoothstep(0.,cy-radius+.02,p.y))*(.62*exp(-shaft*470.)+.42*exp(-shaft*25.));
+  color+=gold*exp(-length((p-vec2(0,0))*vec2(5.,8.)))*(.92+act.z);
+  vec2 sun=p-vec2(.05*sin(T*.028),.095+.085*sin(T*.045));
+  color+=act.x*gold*(exp(-length(sun)*6.)*.56+1.4*(1.-smoothstep(.025,.026,length(sun))));
  }
  outColor=vec4(color+dust(),1.);
 }`;
@@ -112,11 +120,12 @@ void main(){
  if(n.y<0.)n=-n;
  float z=world.z-cam.z;
  float l=max(0.,dot(n,normalize(vec3(.85,.22,.52))));
- vec3 col=vec3(.028,.016,.083)+vec3(.25,.105,.27)*l*l;
- col+=vec3(.19,.084,.19)*smoothstep(3.,11.,world.y)*l;
- vec3 haze=mix(vec3(.45,.235,.51),fogColor(),smoothstep(34.,105.,z));
- col=mix(col,haze,1.-exp(-z*.022));
- col+=fogColor()*.23*exp(-world.y*16.);
+ vec3 col=vec3(.004,.012,.026)+fogColor()*.13*l*l;
+ col+=fogColor()*.12*smoothstep(3.,11.,world.y)*l;
+ col+=fogColor()*.13*fb(world.xz*.19+world.y*.31)*l;
+ vec3 haze=mix(fogColor()*.57,fogColor(),smoothstep(34.,105.,z));
+ col=mix(col,haze,1.-exp(-max(0.,z-5.)*.022));
+ col+=fogColor()*.08*exp(-world.y*16.);
  outColor=vec4(col+dust(),1.);
 }`;
 const sparks=`
@@ -138,6 +147,70 @@ void main(){
  float d=distance(gl_PointCoord,vec2(.5));
  outColor=vec4(vec3(1.,.55,.26)*(exp(-d*7.)+.6*exp(-d*20.))*bright*(.72+pulse),1.);
 }`;
+// Each arch is a tilted hoop of luminous filaments at a fixed point in the valley.
+// It passes behind the camera and is recycled far beyond the visible fog.
+const arches=`
+out vec3 tint;
+out float edge;
+out float path;
+void main(){
+ float layer=float(gl_InstanceID);
+ float z=mod(layer*13.-cam.z,156.);
+ float index=floor((cam.z+z+.1)/13.);
+ float v=float(gl_VertexID/2)/256.;
+ float angle=v*6.283185;
+ float width=float(gl_VertexID%2)*2.-1.;
+ float speed=act.w*.33+index*.47;
+ float coil=sin(angle*5.+speed);
+ float amp=1.6*score.x+3.*score.y;
+ float base=8.+sin(index*.8)*1.5;
+ float radius=base+amp*coil*.48+width*(.32+.24*pulse);
+ float twist=angle+speed*.28;
+ vec3 rel=vec3(cos(twist)*radius-cam.x,sin(twist)*radius+3.5+score.y*10.-cam.y,z+sin(twist+index*.73)*2.);
+ gl_Position=vec4(rel.x*2.*focal*res.y/res.x,rel.y*2.*focal+(2.*horizon-1.)*rel.z,rel.z*.998-.2,rel.z);
+ float appear=smoothstep(.22,.85,act.x)*(1.-score.z)*(1.-act.z);
+ float fade=smoothstep(1.,10.,z)*(1.-smoothstep(42.,130.,z));
+ float partial=smoothstep(-.7,.1,sin(angle*3.+speed))*smoothstep(-.8,.2,sin(angle*2.-speed*.4));
+ tint=mix(vec3(1.,.51,.13),vec3(.23,.94,1.),.5+.5*cos(index*1.6+stage*4.))*appear*fade*(.1+.9*partial)*(.65+.9*pulse+fx.y);
+ path=v;edge=width;
+}`;
+const filament=`
+in vec3 tint;
+in float edge;
+in float path;
+out vec4 outColor;
+void main(){
+ float beam=exp(-abs(edge)*4.)*.45+exp(-abs(edge)*25.)*1.9;
+ float dash=pow(.5+.5*cos(path*6.283185*64.+T),8.);
+ outColor=vec4(tint*(beam+dash*.83*exp(-abs(edge-.56)*16.)),1.);
+}`;
+// Sharp bands of live sound rise on opposite banks, like organ pipes.
+const reeds=`
+uniform float bins[32];
+out vec2 uv;
+out vec3 tone;
+void main(){
+ float lane=gl_InstanceID%2==0?1.:-1.;
+ float z=mod(float(gl_InstanceID/2)*1.5-cam.z,96.);
+ int id=int(mod(floor((cam.z+z+.1)/1.5),32.));
+ float val=bins[id];
+ float top=gl_VertexID>1?1.:0.;
+ float side=gl_VertexID%2==0?1.:-1.;
+ float x=lane*(5.+2.*sin((z+cam.z)*.22))+side*(.06+.34*val);
+ float y=top*(1.+val*(6.+10.*score.x)+pulse*3.);
+ vec3 rel=vec3(x-cam.x,y-cam.y,z);
+ gl_Position=vec4(rel.x*2.*focal*res.y/res.x,rel.y*2.*focal+(2.*horizon-1.)*z,z*.998-.2,z);
+ uv=vec2(side,top);
+ tone=mix(vec3(1.,.32,.11),vec3(.18,.75,1.),val)*smoothstep(1.,10.,z)*(1.-smoothstep(30.,84.,z))*act.x*(1.-act.z)*(.25+.75*score.x)*val;
+}`;
+const reedGlow=`
+in vec2 uv;
+in vec3 tone;
+out vec4 outColor;
+void main(){
+ float v=exp(-abs(uv.x)*4.);
+ outColor=vec4(tone*(v*(1.-uv.y*.8)+3.*v*pow(uv.y,40.)),1.);
+}`;
 async function startWorld(){
  const gl=document.querySelector('canvas').getContext('webgl2',{antialias:false});
  if(!gl)throw Error('WebGL 2 is unavailable');
@@ -156,6 +229,7 @@ async function startWorld(){
  }
  const bg=program('void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}',sky);
  const land=program(mountains,stone),lights=program(sparks,glow);
+ const hoops=program(arches,filament),pipes=program(reeds,reedGlow);
  const mesh=gl.createVertexArray();gl.bindVertexArray(mesh);
  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
  gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(w.memory.buffer,w.terrain(),w.size()),gl.STATIC_DRAW);
@@ -164,18 +238,18 @@ async function startWorld(){
  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(w.memory.buffer,w.faces(),w.count()),gl.STATIC_DRAW);
  let x=0,y=0,tx=0,ty=0;
  addEventListener('pointermove',e=>{tx=e.clientX/innerWidth-.5;ty=.5-e.clientY/innerHeight});
- return (t,bass,high)=>{
-  const scale=Math.min(devicePixelRatio,Math.sqrt(2350000/(innerWidth*innerHeight)));
+ return (t,elapsed,bass,high,idle,strength,bands)=>{
+  const scale=Math.min(devicePixelRatio,Math.sqrt(1650000/(innerWidth*innerHeight)));
   const width=Math.round(innerWidth*scale),height=Math.round(innerHeight*scale);
   if(gl.canvas.width!==width||gl.canvas.height!==height){
    gl.canvas.width=width;gl.canvas.height=height;gl.viewport(0,0,width,height);
   }
-  if(t===0){x=y=0}else{x+=.055*(tx-x);y+=.055*(ty-y)}
-  const a=new Float32Array(w.memory.buffer,w.scene(t,bass,high,x,y),8);
+  x+=.04*(tx-x);y+=.04*(ty-y)
+  const a=new Float32Array(w.memory.buffer,w.scene(t,elapsed,bass,high,x,y,idle,strength),16);
   function use(p){
    gl.useProgram(p);
    gl.uniform2f(gl.getUniformLocation(p,'res'),width,height);
-   for(const [k,i] of [['cam',0],['fx',4]])gl.uniform4fv(gl.getUniformLocation(p,k),a,i,4);
+   for(const [k,i] of [['cam',0],["fx",4],["act",8],["score",12]])gl.uniform4fv(gl.getUniformLocation(p,k),a,i,4);
   }
   gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);
   use(bg);gl.drawArrays(gl.TRIANGLES,0,3);
@@ -187,6 +261,11 @@ async function startWorld(){
   use(lights);gl.bindVertexArray(null);gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);
   gl.drawArrays(gl.POINTS,0,410);
+  if(a[8]>.001){
+   use(hoops);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,514,12);
+   use(pipes);gl.uniform1fv(gl.getUniformLocation(pipes,'bins[0]'),bands);
+   gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,128);
+  }
   gl.depthMask(true);gl.disable(gl.BLEND);
  };
 }

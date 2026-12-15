@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs><radialGradient id="fire"><stop offset=".50" stop-color="#ffebae"/><stop offset=".54" stop-color="#f8a842"/><stop offset=".75" stop-color="#503834"/><stop offset="1" stop-color="#061421"/></radialGradient></defs>
+<path fill="url(#fire)" d="M0 0h128v128H0z"/>
+<circle cx="64" cy="64" r="32" fill="#060d19" stroke="#fff5ce" stroke-width="2.5"/><path fill="#fff5ce" d="M87 26l2 13 13 2-13 2-2 13-2-13-13-2 13-2z"/>
+</svg>

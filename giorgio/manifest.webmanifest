@@ -1,0 +1,10 @@
+{
+ "name":"Orbital · Giorgio by Moroder",
+ "short_name":"Orbital",
+ "start_url":"./",
+ "scope":"./",
+ "display":"fullscreen",
+ "background_color":"#020812",
+ "theme_color":"#020812",
+ "icons":[{"src":"mark.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

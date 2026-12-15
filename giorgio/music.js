@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
-const message=s=>$('notice').textContent=s;
+const message=s=>{if($('notice').textContent!==s)$('notice').textContent=s};
 const key='orbital.giorgio.fp1';
 const excerpt=new Uint32Array(Uint8Array.from(atob(signature),c=>c.charCodeAt(0)).buffer);
 let ref=excerpt,session=null,draw,dirty=true;
@@ -9,9 +9,9 @@ try{
  if(saved?.length>13000&&saved.length<14000)ref=Uint32Array.from(saved);
 }catch{}
 function idle(){
- $('learn').textContent=ref===excerpt?'Learn full track':'Full track saved';
+ $('learn').title=ref===excerpt?'Learn full track':'Full track saved';
  $('forget').hidden=ref===excerpt;
- message(ref===excerpt?'Play the song on speakers. The mic listens locally for a 90-second excerpt. No audio leaves your device.':'Play any part of the song on speakers. Matching runs entirely on this device.');
+ message(ref===excerpt?'Play Giorgio by Moroder on speakers. Mic audio stays on this device.':'Play Giorgio by Moroder on speakers. Full track learned on this device.');
 }
 idle();
 function save(words){
@@ -22,9 +22,9 @@ function save(words){
 }
 function level(v){
  let path='';
- for(let i=0;i<150;i++){
-  const h=1+Math.round(20*(v?.[i]||0));
-  path+='M'+6*i+' '+(23-h)+'h3v'+2*h+'h-3Z';
+ for(let i=0;i<50;i++){
+  const h=1+Math.round(22*(v?.[100+i]||0)*Math.sin(i*Math.PI/50));
+  path+='M'+3*i+' '+(27-h)+'h1.4v'+2*h+'h-1.4Z';
  }
  $('bars').setAttribute('d',path);
 }
@@ -35,8 +35,8 @@ function stop(reason){
   s.stream?.getTracks().forEach(track=>track.stop());
   s.node?.disconnect();s.input?.disconnect();s.ctx?.close();
  }
- document.body.className='';$('status').textContent='Mic off';$('action').textContent='Enable mic';
- $('learn').hidden=false;$('time').textContent='–:––';level();idle();
+ document.body.classList.remove('locked','on');$('status').textContent='';$('action').textContent='Tap to listen';wake();
+ $('learn').hidden=false;$('time').textContent='';level();idle();
  if(reason)message(reason);
  dirty=true;
 }
@@ -44,8 +44,8 @@ function release(s){
  s.lock=false;s.follow=false;s.candidate=null;
  document.body.classList.remove('locked');
  $('status').textContent=s.teach?'Learning':'Listening';
- if(!s.teach)$('time').textContent='–:––';
- message(s.teach?'Keep the song playing uninterrupted.':'Listening for Giorgio by Moroder…');
+ if(!s.teach)$('time').textContent='';
+ message(s.teach?'Keep the song playing uninterrupted.':ref===excerpt?'Listening for a 90-second passage. To learn the whole song, stop and open settings.':'Waiting for Giorgio by Moroder…');
  dirty=true;
 }
 function analyze(s,{samples,time}){
@@ -85,6 +85,7 @@ function analyze(s,{samples,time}){
   if(s.candidate!==null&&Math.abs(offset-s.candidate)<3){
    if(!s.confirmedAt)s.confirmedAt=n;
    if(n-s.confirmedAt>=100)s.confirmed=true;
+   if(!s.lock){s.start=time;s.lock=true;document.activeElement?.blur();wake()}
    s.lock=true;s.follow=false;s.last=time;
    s.anchor=(s.teach?n:hit.at)*.04+.024;
    document.body.classList.add('locked');
@@ -110,12 +111,13 @@ async function start(teach=false){
  $('action').textContent='Cancel';$('learn').hidden=true;message('Allow microphone access to start listening.');
  try{
   const ctx=s.ctx=new AudioContext();
-  const resumed=ctx.resume();
+  await ctx.resume();
+  if(session!==s)return;
   const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}});
   if(session!==s){stream.getTracks().forEach(t=>t.stop());return}
   s.stream=stream;
   stream.getAudioTracks()[0].onended=()=>{if(session===s)stop('Microphone disconnected.')};
-  await resumed;
+
   await ctx.audioWorklet.addModule('capture.js');
   if(session!==s)return;
   s.input=ctx.createMediaStreamSource(stream);
@@ -126,7 +128,7 @@ async function start(teach=false){
   s.node.onprocessorerror=()=>{if(session===s)stop('Audio analysis stopped. Enable the mic to retry.')};
   s.input.connect(s.meter);s.input.connect(s.node);
   s.begin=ctx.currentTime;
-  document.body.className='on';release(s);
+  document.body.classList.add('on');release(s);
   $('action').textContent=teach?'Cancel learning':'Stop mic';
   if(teach)message('Play the studio track from the start now. Keep this page open.');
  }catch(e){
@@ -172,24 +174,57 @@ $('full').onclick=async()=>{
 };
 addEventListener('pagehide',()=>stop());
 addEventListener('resize',()=>dirty=true);
-function frame(){
- requestAnimationFrame(frame);
- if(!draw)return;
- const s=session;
- if(!s?.lock){
-  if(dirty){draw(0,0,0);dirty=false}
-  return;
- }
- const t=s.anchor+Math.max(0,s.ctx.currentTime-s.last);
- if(!s.teach)$('time').textContent=(ref===excerpt?'+':'')+fmt(t);
- s.meter.getByteFrequencyData(s.spectrum);
- const band=(l,h)=>{
-  let sum=0;
-  for(let i=l;i<h;i++)sum+=s.spectrum[i];
-  return sum/(255*(h-l));
- };
- const bass=band(1,5);
- s.floor=(s.floor??bass)*.94+bass*.06;
- draw(t,Math.min(1,bass*.4+3*Math.max(0,bass-s.floor)),band(32,140)*1.8);
+let hide;
+function wake(){
+ document.body.classList.add('awake');clearTimeout(hide);
+ if(session?.lock)hide=setTimeout(()=>document.body.classList.remove('awake'),2750);
 }
-startWorld().then(d=>{draw=d;requestAnimationFrame(frame)}).catch(()=>message('Enable WebGL 2 to see the world.'));
+for(const name of ['pointermove','pointerdown','keydown'])addEventListener(name,wake);
+addEventListener('keydown',e=>{
+ if($('settings').open||e.repeat)return;
+ if(e.key.toLowerCase()==='f')$('full').click();
+ if(e.key==='Escape'&&session)stop();
+ if(e.code==='Space'&&e.target===document.body){e.preventDefault();$('listen').click()}
+});
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let last=0,idleTime=0,strength=0,flight=0,position=0,low=0,high=0;
+const bands=new Float32Array(32);
+function frame(ms){
+ requestAnimationFrame(frame);
+ const s=session;
+ if(ms-last<(s?.lock?15:38)&&!dirty)return;
+ const dt=Math.min(.12,(ms-last)/1000);last=ms;
+ if(!reduced.matches)idleTime+=dt;
+ if(s?.lock){
+  document.querySelector('canvas').style.opacity=1;
+  const t=s.anchor+Math.max(0,s.ctx.currentTime-s.last);
+  if(!s.teach)$('time').textContent=(ref===excerpt?'+':'')+fmt(t);
+  s.meter.getByteFrequencyData(s.spectrum);
+  const band=(l,h)=>{
+   let sum=0;
+   for(let i=l;i<h;i++)sum+=s.spectrum[i];
+   return sum/(255*(h-l));
+  };
+  for(let i=0;i<32;i++){const j=Math.floor(1.17**i);bands[i]=band(j,j+3)}
+  const bass=band(1,5);
+  s.floor=(s.floor??bass)*.94+bass*.06;
+  low=Math.min(1,bass*.4+3*Math.max(0,bass-s.floor));high=band(32,140)*1.8;
+  position=t;flight=Math.max(0,s.ctx.currentTime-s.start);
+  strength=Math.min(1,strength+dt*.6);
+ }else{
+  // Return through a fade, avoiding a rapid backwards flight when the lock drops.
+  if(strength>0){
+   strength=Math.max(0,strength-dt*.8);
+   document.querySelector('canvas').style.opacity=Math.pow(Math.abs(2*strength-1),.6);
+   if(strength<.5)flight=position=0;
+  }
+  low*=.85;high*=.85;
+  if(strength===0){flight=position=0;low=high=0}
+ }
+ const depart=Math.min(1,flight/3)*strength;
+ shore(idleTime,reduced.matches?0:depart*depart*(3-2*depart));
+ if(reduced.matches)draw(0,0,low*.32,high*.35,0,0,bands);
+ else draw(position,flight,low*strength,high*strength,idleTime,strength,bands);
+ dirty=false;
+}
+startWorld().then(d=>{draw=d;requestAnimationFrame(frame)}).catch(e=>{console.error(e);message('Enable WebGL 2 to see the world.')}).finally(()=>document.body.classList.add('ready'));

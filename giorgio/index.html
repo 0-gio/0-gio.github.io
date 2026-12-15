@@ -1,94 +1,88 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:,"><title>Giorgio by Moroder · Orbital</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#020812">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="mark.svg"><link rel="manifest" href="manifest.webmanifest">
+<title>Giorgio by Moroder · Orbital</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:linear-gradient(#140e31,#783457,#170f31);color:#fff7ec;font:14px Arial,sans-serif;--edge:5.2vw;--peach:#ffb38d}
-canvas,.shade{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-.shade{background:linear-gradient(0deg,#070519d9,transparent 25%),linear-gradient(90deg,#09061e5e,transparent 64%)}
-main{position:relative;display:flex;flex-direction:column;justify-content:space-between;height:100svh;min-height:500px;padding:4.7vh var(--edge) 5vh}
-header,footer,.row,.logo,button,label,.eyebrow{display:flex;align-items:center}
-header{justify-content:space-between}
-.logo{gap:13px;font-size:14px;letter-spacing:4.5px;font-weight:700}
-button,label{color:inherit;background:transparent;cursor:pointer;font:inherit;gap:9px;border:0;padding:0;justify-content:center;transition:.2s}
-button:hover,label:hover{color:var(--peach);transform:translateY(-1px)}
-button:focus-visible,label:focus-within,input:focus-visible{outline:2px solid #fff;outline-offset:6px}
-svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;width:19px;height:19px}
-.logo svg{width:46px;height:40px}
-.row{gap:16px}
-.glass{border:1px solid #ffffff50;background:#110d2426;border-radius:30px;font-size:13px;height:43px;padding:0 18px;backdrop-filter:blur(10px)}
-#full{width:43px;padding:0}
-#file{position:absolute;width:1px;opacity:0}
-section{margin-bottom:4vh;max-width:60vw}
-.eyebrow{font-size:12px;letter-spacing:4px;text-transform:uppercase;gap:14px;font-weight:600;color:#ffd2af}
-.eyebrow svg{width:29px;height:28px;stroke-width:2}
-h1{font:normal clamp(62px,min(8.7vw,13.8vh),165px)/.94 'Times New Roman',serif;letter-spacing:-.061em;margin:.21em 0 .36em;text-shadow:0 3px 40px #2a123642}
-i{font-weight:400}
-#listen{background:#fff5e7;color:#20142a;height:52px;padding:0 25px;border-radius:30px;font-weight:600;gap:12px}
-#listen:hover{background:#ffd4b8}
-#listen svg{width:20px;height:20px}
-#learn{font-size:14px;padding:12px 4px;text-shadow:0 1px 5px #22172d}
-#notice{font:14px/1.5 Arial;max-width:390px;margin:17px 0 0;text-shadow:0 1px 5px #130924}
-footer{gap:20px;font:12px monospace;letter-spacing:1.2px;text-transform:uppercase}
-#meter{flex:1;height:46px;stroke:none;fill:#ffcca7}
-#status{display:flex;align-items:center;gap:10px}
-#status:before{content:'';border-radius:50%;width:7px;height:7px;background:#d3cad6}
-.on #status:before{background:var(--peach);box-shadow:0 0 12px #fb9452}
-.locked #status:before{background:#96ffc3;box-shadow:0 0 14px #96ffc3}
-dialog{background:#19142c;border:1px solid #ffffff37;border-radius:20px;padding:24px;color:inherit;width:min(420px,92vw);font:15px/1.5 Arial}
-dialog::backdrop{background:#09061eba;backdrop-filter:blur(8px)}
-dialog h2{margin:0;font:32px Georgia}
-dialog button,dialog label{margin:12px 0;width:100%}
-[hidden]{display:none!important}
-#cancel{margin:18px 0 0}
-#learn:disabled{opacity:.55}
-body.locked section{position:absolute;right:calc(var(--edge) + 56px);top:4.7vh;margin:0}
-body.locked section :is(h1,.eyebrow,#notice){display:none}
-body.locked #listen{height:43px;padding:0 16px;font-size:13px}
-@media(max-aspect-ratio:95/100){body.locked section{top:3.4vh}body.locked #listen{padding:0 11px;font-size:12px;gap:4px}}
-@media(max-height:560px) and (orientation:landscape){body.locked section{top:2vh}}
-body.locked section{position:absolute;right:calc(var(--edge) + 56px);top:4.7vh;margin:0}
-body.locked section :is(h1,.eyebrow,#notice){display:none}
-body.locked #listen{height:43px;padding:0 16px;font-size:13px}
-@media(max-aspect-ratio:95/100){body.locked section{top:3.4vh}body.locked #listen{padding:0 11px;font-size:12px;gap:4px}}
-@media(max-height:560px) and (orientation:landscape){body.locked section{top:2vh}}
-@media(max-aspect-ratio:95/100){
- .shade{background:linear-gradient(0deg,#070519dd,transparent 36%),radial-gradient(ellipse 96% 33% at 20% 67%,#130922bb,transparent)}
- main{padding-block:3.4vh}
- section{margin-top:auto;margin-bottom:4vh;max-width:100%}
- h1{font-size:min(15.7vw,8.5vh)}
- .logo{font-size:11px;gap:7px;letter-spacing:3px}
- .logo svg{width:35px}
- .row{gap:12px}
- #listen{padding:0 16px;height:45px}
- #notice,#learn{font-size:13px}
- footer{gap:10px;font-size:10px}
- .eyebrow{font-size:10px}
-}
-@media(max-height:560px) and (orientation:landscape){main{min-height:350px;padding-block:2vh}h1{font-size:12vh}section{margin-bottom:0}#listen{height:40px}#notice{font-size:12px;margin:6px 0}}
+body{background:#020812;color:#fff4d8;font:14px/1.5 system-ui,sans-serif;margin:0;overflow:hidden;user-select:none;touch-action:manipulation}
+canvas,main,#shore,.lens{position:fixed;inset:0;width:100%;height:100%}
+main{opacity:0;transition:opacity 1.4s;isolation:isolate}
+.ready main{opacity:1}
+#shore{pointer-events:none;transform-origin:50% 70%;will-change:transform,opacity}
+.lens{pointer-events:none;background:radial-gradient(ellipse at 50% 43%,transparent 35%,#01061238 72%,#010511b0 108%),linear-gradient(0deg,#02050c80,transparent 25%)}
+button,label{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,label:focus-within{outline:1px solid #ffdb86;outline-offset:3px}
+button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
+#listen{position:fixed;inset:0;width:100%;height:100%}
+#listen:focus-visible{outline-offset:-5px}
+#call{position:absolute;left:50%;top:85%;transform:translate(-50%,-50%);white-space:nowrap;display:flex;align-items:center;gap:12px;letter-spacing:.23em;font-size:11px;text-transform:uppercase;text-shadow:0 2px 6px #000;transition:opacity .6s}
+#call svg{width:17px;color:#ffcb88}
+#call:before,#call:after{content:'';width:min(10vw,90px);height:1px;background:linear-gradient(90deg,transparent,#ffc58085)}
+#call:after{transform:rotate(180deg)}
+#notice{position:fixed;bottom:max(4vh,env(safe-area-inset-bottom));left:50%;width:min(92vw,540px);transform:translateX(-50%);text-align:center;letter-spacing:.04em;font-size:12px;line-height:1.55;color:#e3e5e3d9;text-shadow:0 1px 5px #000;pointer-events:none;margin:0;transition:opacity .6s}
+#tools{position:fixed;right:max(1.6vw,env(safe-area-inset-right));top:max(2vh,env(safe-area-inset-top));display:flex;align-items:center;gap:3px;transition:opacity .6s}
+#tools button{width:46px;height:46px;color:#fff8dfc7;filter:drop-shadow(0 1px 4px #010613)}
+#tools button:hover{color:white}
+#status,#time{font-size:11px;letter-spacing:.18em;text-transform:uppercase;text-shadow:0 1px 4px #000}
+#status{position:fixed;left:50%;top:85%;transform:translate(-50%,-50%);white-space:nowrap;transition:opacity .5s}
+#time{margin-right:12px}
+#signal{position:fixed;top:33.9%;left:50%;width:min(20vw,15vh);transform:translate(-50%,-50%);opacity:0;pointer-events:none;fill:#ffd592;filter:drop-shadow(0 0 7px #ff983e);transition:opacity .8s}
+.on #signal{opacity:.9}.locked #signal{opacity:0}
+.on #listen{inset:auto auto auto max(2vw,env(safe-area-inset-left));top:max(2vh,env(safe-area-inset-top));height:46px;width:auto;padding:0 10px}
+.on #call{position:static;transform:none;font-size:10px;gap:7px}
+.on #call:before,.on #call:after{display:none}
+.locked:not(.awake) :is(#listen,#tools,#status,#notice):not(:focus-within){opacity:0;pointer-events:none}
+.locked:not(.awake){cursor:none}
+#learn[hidden],#forget[hidden]{display:none}
+dialog{background:#041321f2;color:#fff1d2;border:1px solid #f3cb833f;border-radius:4px;padding:32px;width:min(450px,94vw);box-shadow:0 25px 100px #0008}
+dialog::backdrop{background:#010710ab;backdrop-filter:blur(16px)}
+dialog h2{font:italic 32px Georgia;margin:0}
+dialog p{color:#cbdbde;font-size:14px}
+dialog button,dialog label{display:block;width:100%;text-align:left;padding:13px 0;border-top:1px solid #ffffff20;color:#ffda9d}
+dialog button:hover,dialog label:hover{color:white}
+#file{position:absolute;opacity:0;width:1px}
+#cancel{color:#b1bfcb}
+@media(max-height:500px){#call,#status{top:82%;font-size:10px}#notice{font-size:11px;bottom:2vh}}
+@media(max-width:520px){#notice{font-size:11px;max-width:320px}#call{font-size:10px}#tools button{width:40px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<body>
-<canvas aria-hidden="true"></canvas><div class="shade"></div>
-<main>
-<header>
-<div class="logo"><svg viewBox="0 0 48 40"><g transform="rotate(-29 24 20)"><circle cx="24" cy="20" r="13"/><ellipse cx="24" cy="20" rx="23" ry="5"/><path d="M12 25q12 5 24 0"/></g><circle cx="40" cy="5" r="1.5" fill="currentColor"/></svg>ORBITAL</div>
-<button class="glass" id="full" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
-</header>
-<section>
-<div class="eyebrow"><svg viewBox="0 0 30 26"><path d="M2 11v4m5-9v14m5-18v22m5-16v10m5-14v18m5-12v6"/></svg><span id="artist">Daft Punk</span></div>
-<h1>Giorgio<br><i>by</i> Moroder</h1>
-<div class="row">
-<button id="listen"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8"/></svg><span id="action">Enable mic</span></button>
-<button id="learn">Learn full track</button>
+<body class="awake">
+<main aria-label="Orbital · Giorgio by Moroder">
+<canvas aria-hidden="true"></canvas>
+<svg id="shore" viewBox="-600 -700 1200 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="stone" x2="0" y2="1"><stop stop-color="#172e39"/><stop offset=".27" stop-color="#070f1c"/><stop offset="1" stop-color="#020611"/></linearGradient>
+<linearGradient id="cloak"><stop stop-color="#560f18"/><stop offset=".65" stop-color="#d03219"/><stop offset="1" stop-color="#ff7031"/></linearGradient>
+<linearGradient id="lip" x2="1" y2="0"><stop stop-color="#284150"/><stop offset=".5" stop-color="#ffc16c"/><stop offset="1" stop-color="#152a34"/></linearGradient>
+</defs>
+<g id="ledge"></g>
+<g id="traveler" transform="translate(0,-8)">
+<ellipse cy="2" rx="26" ry="3" fill="#060911" opacity=".8"/>
+<path d="M-9-39L-10-18 -14 0 -18 3 -6 3 -4-11 0-25 4-15 6 2 15 2 11-2 10-19 8-38Z" fill="#070e19" stroke="#99653a" stroke-width=".8"/>
+<path d="M-8-77Q-9-89 0-90T8-77L5-70 14-65 19-40 16-33 11-36 8-52 10-29 -11-30 -10-56 -17-34 -21-36 -16-63 -6-70Z" fill="#090f19" stroke="#ffb658" stroke-width="1.25"/>
+<path d="M-7-78Q-9-86 -3-89L5-89 9-82 6-74 3-69 -8-68Z" fill="#0c1219"/>
+<path d="M-13-65L-4-70 9-68 14-62Q4-46 15-24L4-29 -11-19 -28-25Q-12-47 -13-65" fill="url(#cloak)"/>
+<path d="M-9-62L-9-47 -19-24 -6-32 1-59 3-33 10-28 7-64Z" fill="#440f16" opacity=".72"/>
+<path d="M-13-67Q-5-71 10-69L13-64 -4-61 -14-63Z" fill="#ff5825"/>
+<path id="scarf" fill="#e63c1c" d="M0-67Q-28-56-50-67T-101-58Q-72-68-51-60T0-62Z"/>
+</g></svg>
+<div class="lens"></div>
+<svg id="signal" viewBox="0 0 150 54"><path id="bars"/></svg>
+<button id="listen" aria-describedby="notice"><span id="call"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8"/></svg><span id="action">Tap to listen</span></span></button>
+<div id="status" role="status"></div>
+<p id="notice"></p>
+<div id="tools">
+<span id="time"></span>
+<button id="learn" title="Learn full track" aria-label="Learn full track"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/><g fill="#071624"><circle cx="9" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="19" r="2"/></g></svg></button>
+<button id="full" aria-label="Toggle fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
 </div>
-<p id="notice" role="status">Play the song on speakers. The mic listens locally for a 90-second excerpt. No audio leaves your device.</p>
-</section>
-<footer><span id="status">Mic off</span><svg id="meter" viewBox="0 0 900 46" preserveAspectRatio="none" aria-hidden="true"><path id="bars"/></svg><span id="time">–:––</span></footer>
 </main>
 <dialog id="settings">
-<h2>Learn the full track</h2>
+<h2>Learn the full track</h2><p>The eclipse responds to a 90-second passage from Giorgio by Moroder. Teach it the whole song to enter at any point.</p>
 <p>Start learning, then play the studio version from the beginning on speakers within 10 seconds. Let it run uninterrupted for 9:05. The world starts when it recognizes the built-in excerpt.</p>
 <p>Or choose a local copy. Only a compact fingerprint is saved in this browser, after a match. No recording is saved or uploaded.</p>
 <button class="glass" id="teach">Learn through mic</button>
@@ -96,5 +90,5 @@ body.locked #listen{height:43px;padding:0 16px;font-size:13px}
 <button id="forget" hidden>Forget saved fingerprint</button>
 <button id="cancel">Close</button>
 </dialog>
-<script src="wasm.js"></script><script src="render.js"></script><script src="reference.js"></script><script src="fingerprint.js"></script><script src="music.js"></script>
+<script src="wasm.js?v=2"></script><script src="render.js?v=2"></script><script src="reference.js"></script><script src="fingerprint.js"></script><script src="shore.js"></script><script src="music.js?v=2"></script>
 </body></html>
