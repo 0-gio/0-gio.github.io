@@ -8,49 +8,15 @@
 <title>Giorgio by Moroder · Orbital</title>
 <style>
 *{box-sizing:border-box}
-body{background:#020812;color:#fff4d8;font:14px/1.5 system-ui,sans-serif;margin:0;overflow:hidden;user-select:none;touch-action:manipulation}
+body{background:#020812;margin:0;overflow:hidden;cursor:none}
 canvas,main,#shore,.lens{position:fixed;inset:0;width:100%;height:100%}
 main{opacity:0;transition:opacity 1.4s;isolation:isolate}
 .ready main{opacity:1}
 #shore{pointer-events:none;transform-origin:50% 70%;will-change:transform,opacity}
 .lens{pointer-events:none;background:radial-gradient(ellipse at 50% 43%,transparent 35%,#01061238 72%,#010511b0 108%),linear-gradient(0deg,#02050c80,transparent 25%)}
-button,label{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-button:focus-visible,label:focus-within{outline:1px solid #ffdb86;outline-offset:3px}
-button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
-#listen{position:fixed;inset:0;width:100%;height:100%}
-#listen:focus-visible{outline-offset:-5px}
-#call{position:absolute;left:50%;top:85%;transform:translate(-50%,-50%);white-space:nowrap;display:flex;align-items:center;gap:12px;letter-spacing:.23em;font-size:11px;text-transform:uppercase;text-shadow:0 2px 6px #000;transition:opacity .6s}
-#call svg{width:17px;color:#ffcb88}
-#call:before,#call:after{content:'';width:min(10vw,90px);height:1px;background:linear-gradient(90deg,transparent,#ffc58085)}
-#call:after{transform:rotate(180deg)}
-#notice{position:fixed;bottom:max(4vh,env(safe-area-inset-bottom));left:50%;width:min(92vw,540px);transform:translateX(-50%);text-align:center;letter-spacing:.04em;font-size:12px;line-height:1.55;color:#e3e5e3d9;text-shadow:0 1px 5px #000;pointer-events:none;margin:0;transition:opacity .6s}
-#tools{position:fixed;right:max(1.6vw,env(safe-area-inset-right));top:max(2vh,env(safe-area-inset-top));display:flex;align-items:center;gap:3px;transition:opacity .6s}
-#tools button{width:46px;height:46px;color:#fff8dfc7;filter:drop-shadow(0 1px 4px #010613)}
-#tools button:hover{color:white}
-#status,#time{font-size:11px;letter-spacing:.18em;text-transform:uppercase;text-shadow:0 1px 4px #000}
-#status{position:fixed;left:50%;top:85%;transform:translate(-50%,-50%);white-space:nowrap;transition:opacity .5s}
-#time{margin-right:12px}
-#signal{position:fixed;top:33.9%;left:50%;width:min(20vw,15vh);transform:translate(-50%,-50%);opacity:0;pointer-events:none;fill:#ffd592;filter:drop-shadow(0 0 7px #ff983e);transition:opacity .8s}
-.on #signal{opacity:.9}.locked #signal{opacity:0}
-.on #listen{inset:auto auto auto max(2vw,env(safe-area-inset-left));top:max(2vh,env(safe-area-inset-top));height:46px;width:auto;padding:0 10px}
-.on #call{position:static;transform:none;font-size:10px;gap:7px}
-.on #call:before,.on #call:after{display:none}
-.locked:not(.awake) :is(#listen,#tools,#status,#notice):not(:focus-within){opacity:0;pointer-events:none}
-.locked:not(.awake){cursor:none}
-#learn[hidden],#forget[hidden]{display:none}
-dialog{background:#041321f2;color:#fff1d2;border:1px solid #f3cb833f;border-radius:4px;padding:32px;width:min(450px,94vw);box-shadow:0 25px 100px #0008}
-dialog::backdrop{background:#010710ab;backdrop-filter:blur(16px)}
-dialog h2{font:italic 32px Georgia;margin:0}
-dialog p{color:#cbdbde;font-size:14px}
-dialog button,dialog label{display:block;width:100%;text-align:left;padding:13px 0;border-top:1px solid #ffffff20;color:#ffda9d}
-dialog button:hover,dialog label:hover{color:white}
-#file{position:absolute;opacity:0;width:1px}
-#cancel{color:#b1bfcb}
-@media(max-height:500px){#call,#status{top:82%;font-size:10px}#notice{font-size:11px;bottom:2vh}}
-@media(max-width:520px){#notice{font-size:11px;max-width:320px}#call{font-size:10px}#tools button{width:40px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){main{transition:none}}
 </style>
-<body class="awake">
+<body>
 <main aria-label="Orbital · Giorgio by Moroder">
 <canvas aria-hidden="true"></canvas>
 <svg id="shore" viewBox="-600 -700 1200 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -71,24 +37,9 @@ dialog button:hover,dialog label:hover{color:white}
 <path id="scarf" fill="#e63c1c" d="M0-67Q-28-56-50-67T-101-58Q-72-68-51-60T0-62Z"/>
 </g></svg>
 <div class="lens"></div>
-<svg id="signal" viewBox="0 0 150 54"><path id="bars"/></svg>
-<button id="listen" aria-describedby="notice"><span id="call"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8"/></svg><span id="action">Tap to listen</span></span></button>
-<div id="status" role="status"></div>
-<p id="notice"></p>
-<div id="tools">
-<span id="time"></span>
-<button id="learn" title="Learn full track" aria-label="Learn full track"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/><g fill="#071624"><circle cx="9" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="19" r="2"/></g></svg></button>
-<button id="full" aria-label="Toggle fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
-</div>
 </main>
-<dialog id="settings">
-<h2>Learn the full track</h2><p>The eclipse responds to a 90-second passage from Giorgio by Moroder. Teach it the whole song to enter at any point.</p>
-<p>Start learning, then play the studio version from the beginning on speakers within 10 seconds. Let it run uninterrupted for 9:05. The world starts when it recognizes the built-in excerpt.</p>
-<p>Or choose a local copy. Only a compact fingerprint is saved in this browser, after a match. No recording is saved or uploaded.</p>
-<button class="glass" id="teach">Learn through mic</button>
-<label class="glass">Choose audio file<input type="file" id="file" accept="audio/*"></label>
-<button id="forget" hidden>Forget saved fingerprint</button>
-<button id="cancel">Close</button>
-</dialog>
-<script src="wasm.js?v=2"></script><script src="render.js?v=2"></script><script src="reference.js"></script><script src="fingerprint.js"></script><script src="shore.js"></script><script src="music.js?v=2"></script>
+<script src="wasm.js?v=2"></script>
+<script src="render.js?v=2"></script>
+<script src="shore.js"></script>
+<script src="scene.js"></script>
 </body></html>
